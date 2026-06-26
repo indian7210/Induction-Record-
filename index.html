@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Safety Induction</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--navy:#0f1e3d;--blue:#1a56db;--green:#059669;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--surface:#f0f4ff;--border:#dde4f0;--text:#1e293b;--muted:#64748b;}
+body{font-family:'Inter',sans-serif;background:var(--surface);color:var(--text);min-height:100vh;}
+.nav{background:var(--navy);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:58px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+.nav-brand{display:flex;align-items:center;gap:8px;color:white;}
+.nav-brand span.title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:700;}
+.nav-brand .badge{background:var(--blue);color:white;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.menu-btn{background:transparent;border:none;color:white;font-size:24px;cursor:pointer;padding:6px 10px;line-height:1;}
+.nav-menu{position:absolute;top:58px;right:0;background:white;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);overflow:hidden;width:240px;z-index:200;border:1px solid var(--border);}
+.nav-menu-item{display:block;width:100%;text-align:left;background:transparent;border:none;padding:13px 18px;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;transition:.15s;font-family:'Inter',sans-serif;}
+.nav-menu-item:hover,.nav-menu-item.active{background:#eff6ff;color:var(--blue);}
+.nav-menu-divider{border-top:1px solid var(--border);}
+#fbStatus{text-align:center;padding:8px;font-size:12px;font-weight:600;background:#fef3c7;color:#92400e;}
+.page{display:none;padding:16px;max-width:980px;margin:auto;}
+.page.active{display:block;}
+.card{background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.07);overflow:hidden;margin-bottom:16px;}
+.card-header{background:var(--navy);color:white;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.card-header h2{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.card-body{padding:18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.4px;text-transform:uppercase;}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;font-family:'Inter',sans-serif;color:var(--text);background:white;transition:.2s;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,86,219,.1);}
+.field textarea{resize:vertical;min-height:70px;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.hidden{display:none!important;}
+.divider{border:none;border-top:1.5px solid var(--border);margin:16px 0;}
+.doc-block{background:#f8faff;border:1.5px solid #e0e7ff;border-radius:10px;padding:12px;margin-bottom:10px;}
+.doc-block-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+.stat-card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid var(--blue);}
+.stat-card.green{border-left-color:var(--green);}
+.stat-card.amber{border-left-color:var(--amber);}
+.stat-card.red{border-left-color:var(--red);}
+.stat-card.purple{border-left-color:var(--purple);}
+.stat-val{font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;color:var(--navy);}
+.stat-label{font-size:11px;color:var(--muted);font-weight:500;margin-top:3px;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:#f1f5fd;color:var(--muted);font-weight:600;padding:10px 12px;text-align:left;font-size:11px;text-transform:uppercase;white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border);}
+tbody tr:hover{background:#f8faff;}
+tbody td{padding:9px 12px;vertical-align:middle;white-space:nowrap;}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill-yes{background:#d1fae5;color:#065f46;}
+.pill-no{background:#fee2e2;color:#991b1b;}
+.pill-blue{background:#e0e7ff;color:#3730a3;}
+.pill-amber{background:#fef3c7;color:#92400e;}
+.pill-purple{background:#ede9fe;color:#5b21b6;}
+.pill-gray{background:#f1f5f9;color:#475569;}
+.filter-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.filter-bar input,.filter-bar select{padding:8px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;background:white;}
+.filter-bar input{flex:1;min-width:180px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:.2s;}
+.btn-primary{background:var(--blue);color:white;width:100%;}
+.btn-success{background:var(--green);color:white;}
+.btn-danger{background:var(--red);color:white;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-light{background:rgba(255,255,255,.15);color:white;}
+.btn-pdf{background:var(--purple);color:white;}
+.btn-wa{background:#25d366;color:white;}
+.btn-sm{padding:5px 11px;font-size:11px;width:auto;}
+.btn-block{width:100%;}
+.report-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.report-item{background:#f8faff;border:1.5px solid #c7d7f8;border-radius:10px;padding:14px;}
+.report-item .name{font-weight:700;color:var(--navy);font-size:13px;margin-bottom:4px;}
+.report-item .count{font-size:24px;font-weight:700;color:var(--blue);font-family:'Space Grotesk',sans-serif;}
+.report-item .sub{font-size:10px;color:var(--muted);margin-top:2px;}
+.report-total{background:linear-gradient(135deg,var(--navy),var(--blue));color:white;border-radius:10px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.report-total .lbl{font-size:13px;font-weight:600;}
+.report-total .val{font-size:26px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,30,61,.6);display:none;align-items:flex-start;justify-content:center;z-index:1000;padding:16px;overflow-y:auto;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:white;border-radius:16px;padding:22px;width:100%;max-width:480px;margin:auto;text-align:left;}
+#toast{position:fixed;bottom:20px;left:16px;right:16px;max-width:340px;margin:auto;background:var(--navy);color:white;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9999;transform:translateY(80px);opacity:0;transition:.3s;text-align:center;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.success{background:var(--green);}
+#toast.error{background:var(--red);}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.empty{text-align:center;padding:36px;color:var(--muted);}
+.empty .icon{font-size:40px;margin-bottom:8px;}
+
+/* ALERT / ACTION */
+.alert-list{display:flex;flex-direction:column;gap:8px;}
+.alert-item{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.alert-item.expired{background:#fef2f2;border-color:#fecaca;}
+.alert-info{flex:1;}
+.alert-title{font-weight:700;font-size:13px;color:var(--navy);}
+.alert-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5;}
+.alert-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;align-self:flex-start;}
+.alert-badge.soon{background:#fef3c7;color:#92400e;}
+.alert-badge.exp{background:#fee2e2;color:#991b1b;}
+
+/* ACTION REQUIRED */
+.action-veh-card{background:white;border:1.5px solid #fecaca;border-left:4px solid var(--red);border-radius:12px;padding:14px;margin-bottom:10px;}
+.action-veh-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--navy);}
+.action-veh-sub{font-size:11px;color:var(--muted);margin:3px 0 8px;}
+.action-veh-issues{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.issue-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:16px;}
+.issue-tag.exp{background:#fee2e2;color:#991b1b;}
+.issue-tag.na{background:#f1f5f9;color:#475569;}
+.issue-tag.soon{background:#fef3c7;color:#92400e;}
+
+/* RENEWAL HISTORY */
+.renewal-item{background:#f0f4ff;border-left:3px solid var(--blue);border-radius:8px;padding:8px 12px;margin-bottom:6px;}
+.renewal-item .ri-doc{font-weight:700;color:var(--navy);font-size:12px;}
+.renewal-item .ri-detail{color:var(--muted);font-size:11px;margin-top:2px;}
+
+/* VEHICLE HERO */
+.vh-hero{background:linear-gradient(135deg,#0f1e3d 0%,#16285a 55%,#1a56db 100%);border-radius:18px;padding:24px 18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(15,30,61,.25);position:relative;overflow:hidden;}
+.vh-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,.08),transparent 70%);border-radius:50%;}
+.vh-hero-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:white;position:relative;z-index:1;}
+.vh-hero-sub{font-size:12px;color:rgba(255,255,255,.75);margin-top:4px;margin-bottom:16px;position:relative;z-index:1;}
+.vh-mode-grid{display:grid;grid-template-columns:1fr;gap:10px;position:relative;z-index:1;}
+.vh-mode-card{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.18);border-radius:14px;padding:15px;cursor:pointer;transition:.2s;color:white;font-family:'Inter',sans-serif;}
+.vh-mode-card.selected{background:linear-gradient(135deg,#1a56db,#2563eb);border-color:#60a5fa;box-shadow:0 6px 20px rgba(26,86,219,.4);}
+.vh-mode-icon{font-size:22px;margin-bottom:6px;}
+.vh-mode-name{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px;}
+.vh-mode-desc{font-size:11px;color:rgba(255,255,255,.7);}
+.vh-mode-card.selected .vh-mode-desc{color:rgba(255,255,255,.9);}
+@media(min-width:600px){.vh-mode-grid{grid-template-columns:repeat(3,1fr);}}
+.vh-section-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 11px;border-radius:20px;margin-bottom:10px;}
+.vh-section-tag.insp{background:#ede9fe;color:#5b21b6;}
+.vh-section-tag.doc{background:#dbeafe;color:#1e40af;}
+
+/* VEHICLE CARD */
+.veh-card{background:white;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden;}
+.veh-card-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:10px;flex-wrap:wrap;}
+.veh-card-head:hover{background:#f8faff;}
+.veh-card-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:700;color:var(--navy);}
+.veh-card-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.veh-card-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.veh-card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border);}
+.veh-card-body.open{display:block;}
+.veh-detail-section{margin-top:14px;}
+.veh-detail-title{font-size:12px;font-weight:700;color:white;background:var(--navy);padding:6px 10px;border-radius:6px;margin-bottom:8px;}
+.veh-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.veh-field{background:#f8faff;border-radius:8px;padding:8px 10px;}
+.veh-field.full{grid-column:1/-1;}
+.vfl{font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;}
+.vfv{font-size:12.5px;font-weight:600;color:var(--text);margin-top:2px;}
+.veh-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+.chevron{transition:.2s;font-size:13px;color:var(--muted);}
+.chevron.open{transform:rotate(180deg);}
+
+/* PHOTO */
+.photo-preview-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.photo-thumb{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1.5px solid var(--border);}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer;}
+.photo-remove{position:absolute;top:2px;right:2px;background:rgba(220,38,38,.9);color:white;border:none;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+.photo-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;}
+.photo-lightbox.show{display:flex;}
+.photo-lightbox img{max-width:100%;max-height:85vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.pl-close{position:absolute;top:16px;right:16px;background:white;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;font-weight:700;}
+
+@media(max-width:500px){.row{grid-template-columns:1fr;}.veh-detail-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- MENU -->
+<div style="position:sticky;top:0;z-index:100;">
+<nav class="nav">
+  <div class="nav-brand"><span>🦺</span><span class="title">Admin Dashboard</span><span class="badge">HSE</span></div>
+  <div style="position:relative;">
+    <button class="menu-btn" id="menuBtn">⋮</button>
+    <div id="navMenu" class="nav-menu hidden">
+      <button class="nav-menu-item active" onclick="showPage('dashboard')">📊 Dashboard</button>
+      <button class="nav-menu-item" onclick="showPage('vehicle')">🚛 Vehicle Inspection &amp; Docs</button>
+      <button class="nav-menu-item" onclick="showPage('gatepass')">🎫 Gate Pass</button>
+      <div class="nav-menu-divider"></div>
+      <button class="nav-menu-item" onclick="showPage('reports')">📈 Reports</button>
+      <button class="nav-menu-item" onclick="showPage('settings')">⚙️ Settings</button>
+      <div class="nav-menu-divider"></div>
+      <button class="nav-menu-item" onclick="window.open('https://m.carinfo.app/rto-vehicle-registration-detail','_blank')">🚗 RTO Vehicle Check</button>
+    </div>
+  </div>
+</nav>
+<div id="fbStatus">⏳ Firebase se connect ho raha hai...</div>
+</div>
+
+<div id="toast"></div>
+
+<!-- PHOTO LIGHTBOX -->
+<div class="photo-lightbox" id="photoLightbox" onclick="closeLightbox()">
+  <button class="pl-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" onclick="event.stopPropagation()">
+</div>
+
+<!-- ══════ DASHBOARD ══════ -->
+<div class="page active" id="page-dashboard">
+  <div id="emergencyBanner" style="display:none;background:linear-gradient(90deg,#7f1d1d,#dc2626);color:white;padding:10px 16px;border-radius:10px;margin-bottom:14px;font-size:13px;font-weight:600;"></div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="statTotal">—</div><div class="stat-label">Total Induction</div></div>
+    <div class="stat-card green"><div class="stat-val" id="statToday">—</div><div class="stat-label">Aaj Ki Induction</div></div>
+    <div class="stat-card amber"><div class="stat-val" id="statMonth">—</div><div class="stat-label">Is Mahine</div></div>
+    <div class="stat-card red"><div class="stat-val" id="statContractors">—</div><div class="stat-label">Active Contractors</div></div>
+    <div class="stat-card purple" style="grid-column:1/-1;"><div class="stat-val" id="statVehicles">—</div><div class="stat-label">Total Vehicles</div></div>
+  </div>
+
+  <!-- ACTION REQUIRED -->
+  <div class="card" id="actionRequiredCard">
+    <div class="card-header" style="background:var(--red);"><h2>🚦 Action Required — Problem Vehicles</h2></div>
+    <div class="card-body"><div id="actionRequiredList"><div class="empty"><div class="icon">⏳</div><p>Loading...</p></div></div></div>
+  </div>
+
+  <!-- EXPIRY ALERTS (30 din window) -->
+  <div class="card">
+    <div class="card-header" style="background:#92400e;"><h2>⚠️ Document Expiry Alerts (30 Din)</h2></div>
+    <div class="card-body"><div id="expiryAlertList"><div class="empty"><div class="icon">⏳</div><p>Loading...</p></div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>🏗️ Contractor-wise Count</h2></div>
+    <div class="card-body"><div id="contractorGrid" class="report-grid"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>📋 Sab Induction Records</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-light btn-sm" onclick="exportCSV()">📥 CSV</button>
+        <button class="btn btn-pdf btn-sm" onclick="exportPDF()">📄 PDF</button>
+        <button class="btn btn-light btn-sm" onclick="loadAll()">🔄</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Naam, Contractor, Mobile, ID..." oninput="renderTable()">
+        <select id="filterContractor" onchange="renderTable()"><option value="">Sab Contractors</option></select>
+        <select id="filterDate" onchange="renderTable()"><option value="">Sab Dates</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Time</th><th>Contractor</th><th>Naam</th><th>Designation</th><th>Mobile</th><th>ID/Aadhaar</th><th>Medical</th><th>Actions</th></tr></thead>
+          <tbody id="recordsBody"><tr><td colspan="10"><div class="empty"><div class="icon">⏳</div><p>Loading...</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ VEHICLE PAGE ══════ -->
+<div class="page" id="page-vehicle">
+  <div class="vh-hero">
+    <div class="vh-hero-title">🚛 Vehicle Inspection &amp; Documents</div>
+    <div class="vh-hero-sub">Pehle mode select karein — usi ke hisaab se form khulega</div>
+    <div class="vh-mode-grid">
+      <div class="vh-mode-card" id="modeCard-inspection" onclick="selectVehMode('inspection')">
+        <div class="vh-mode-icon">🔍</div><div class="vh-mode-name">Sirf Inspection</div>
+        <div class="vh-mode-desc">Gaadi ka inspection/TPI hua, observation likhna hai</div>
+      </div>
+      <div class="vh-mode-card" id="modeCard-document" onclick="selectVehMode('document')">
+        <div class="vh-mode-icon">📄</div><div class="vh-mode-name">Sirf Documents</div>
+        <div class="vh-mode-desc">Gate pe RC/Insurance/PUC document submit hua hai</div>
+      </div>
+      <div class="vh-mode-card" id="modeCard-both" onclick="selectVehMode('both')">
+        <div class="vh-mode-icon">🔗</div><div class="vh-mode-name">Dono Saath</div>
+        <div class="vh-mode-desc">Inspection bhi hua aur documents bhi submit hue hain</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="vehFormCard">
+    <div class="card-header"><h2 id="vehFormTitle">🚛 Vehicle Record Add Karein</h2></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field">
+          <label>Contractor Name *</label>
+          <select id="vContractor" onchange="chk('vOtherContractorDiv',this.value==='Other')">
+            <option value="">-- Select --</option><option>TCC</option><option>HAPBCO</option><option>AYOKI FABRICON</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field hidden" id="vOtherContractorDiv"><label>Other Contractor *</label><input type="text" id="vOtherContractor"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Vehicle / Equipment Name *</label><input type="text" id="vName" placeholder="e.g. Crane 50T, JCB, Truck"></div>
+        <div class="field"><label>Registration No.</label><input type="text" id="vRegNo" placeholder="e.g. HR-55-AB-1234"></div>
+      </div>
+
+      <!-- INSPECTION -->
+      <div id="vInspectionSection" class="hidden">
+        <hr class="divider">
+        <div class="vh-section-tag insp">🔍 INSPECTION DETAILS</div>
+        <div class="row">
+          <div class="field"><label>Inspection / TPI Hua? *</label>
+            <select id="vInspDone" onchange="chk('vInspDateDiv',this.value==='Yes')">
+              <option value="Yes">✅ Yes</option><option value="No">❌ No</option>
+            </select>
+          </div>
+          <div class="field" id="vInspDateDiv"><label>Inspection Date</label><input type="date" id="vInspDate"></div>
+        </div>
+        <div class="field"><label>Observation / Findings *</label><textarea id="vObservation" placeholder="e.g. Wire rope wear and tear, replacement needed"></textarea></div>
+        <div class="row">
+          <div class="field"><label>Status</label>
+            <select id="vInspStatus"><option value="Open">🟡 Open</option><option value="In Progress">🔵 In Progress</option><option value="Resolved">✅ Resolved</option></select>
+          </div>
+          <div class="field"><label>Inspector Name</label><input type="text" id="vInspector" placeholder="Inspector ka naam"></div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div id="vDocumentSection" class="hidden">
+        <hr class="divider">
+        <div class="vh-section-tag doc">📄 DOCUMENT STATUS</div>
+        <p style="font-size:11px;color:var(--muted);background:#fef3c7;padding:8px 12px;border-radius:8px;margin-bottom:10px;">ℹ️ TPI sirf lifting vehicles ke liye (Crane, Forklift etc.). Fitness sirf heavy commercial vehicles ke liye. Dono ke liye N/A option select karein agar lagu nahi.</p>
+
+        <!-- TPI -->
+        <div class="doc-block">
+          <div class="doc-block-title">🛠️ TPI</div>
+          <div class="row">
+            <div class="field"><label>Status *</label>
+              <select id="vTPIStatus" onchange="toggleVDoc('TPI')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+                <option value="N/A">➖ N/A (Lifting vehicle nahi)</option>
+              </select>
+            </div>
+            <div class="field" id="vTPIExpiryDiv"><label>Expiry Date</label><input type="date" id="vTPIExpiry"></div>
+            <div class="field hidden" id="vTPIReasonDiv"><label>Reason</label><input type="text" id="vTPIReason" placeholder="e.g. Document nahi diya"></div>
+          </div>
+          <div class="field" id="vTPINumberDiv"><label>TPI Certificate No.</label><input type="text" id="vTPINumber" placeholder="Certificate number"></div>
+        </div>
+
+        <!-- RC -->
+        <div class="doc-block">
+          <div class="doc-block-title">📋 RC</div>
+          <div class="row">
+            <div class="field"><label>Status *</label>
+              <select id="vRCStatus" onchange="toggleVDoc('RC')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+              </select>
+            </div>
+            <div class="field" id="vRCExpiryDiv"><label>Expiry Date</label><input type="date" id="vRCExpiry"></div>
+            <div class="field hidden" id="vRCReasonDiv"><label>Reason</label><input type="text" id="vRCReason" placeholder="e.g. Document nahi diya"></div>
+          </div>
+          <div class="field"><label>RC Number</label><input type="text" id="vRCNumber" placeholder="RC number"></div>
+        </div>
+
+        <!-- Insurance -->
+        <div class="doc-block">
+          <div class="doc-block-title">🛡️ Insurance</div>
+          <div class="row">
+            <div class="field"><label>Status *</label>
+              <select id="vInsuranceStatus" onchange="toggleVDoc('Insurance')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+              </select>
+            </div>
+            <div class="field" id="vInsuranceExpiryDiv"><label>Expiry Date</label><input type="date" id="vInsuranceExpiry"></div>
+            <div class="field hidden" id="vInsuranceReasonDiv"><label>Reason</label><input type="text" id="vInsuranceReason" placeholder="e.g. Document nahi diya"></div>
+          </div>
+          <div class="field"><label>Insurance Policy No.</label><input type="text" id="vInsuranceNumber" placeholder="Policy number"></div>
+        </div>
+
+        <!-- PUC -->
+        <div class="doc-block">
+          <div class="doc-block-title">🌫️ PUC</div>
+          <div class="row">
+            <div class="field"><label>Status *</label>
+              <select id="vPUCStatus" onchange="toggleVDoc('PUC')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+              </select>
+            </div>
+            <div class="field" id="vPUCExpiryDiv"><label>Expiry Date</label><input type="date" id="vPUCExpiry"></div>
+            <div class="field hidden" id="vPUCReasonDiv"><label>Reason</label><input type="text" id="vPUCReason" placeholder="e.g. Document nahi diya"></div>
+          </div>
+          <div class="field"><label>PUC Certificate No.</label><input type="text" id="vPUCNumber" placeholder="Certificate number"></div>
+        </div>
+
+        <!-- Fitness -->
+        <div class="doc-block">
+          <div class="doc-block-title">🏋️ Fitness Certificate</div>
+          <div class="row">
+            <div class="field"><label>Status *</label>
+              <select id="vFitnessStatus" onchange="toggleVDoc('Fitness')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+                <option value="N/A">➖ N/A (Is vehicle ko nahi chahiye)</option>
+              </select>
+            </div>
+            <div class="field" id="vFitnessExpiryDiv"><label>Expiry Date</label><input type="date" id="vFitnessExpiry"></div>
+            <div class="field hidden" id="vFitnessReasonDiv"><label>Reason</label><input type="text" id="vFitnessReason" placeholder="e.g. Document nahi diya"></div>
+          </div>
+          <div class="field" id="vFitnessNumberDiv"><label>Fitness Certificate No.</label><input type="text" id="vFitnessNumber" placeholder="Certificate number"></div>
+        </div>
+
+        <!-- Operator License -->
+        <div class="doc-block">
+          <div class="doc-block-title">👷 Operator License</div>
+          <div class="row">
+            <div class="field"><label>Operator Name</label><input type="text" id="vOperator" placeholder="Operator ka naam"></div>
+            <div class="field"><label>License Status *</label>
+              <select id="vLicenseStatus" onchange="toggleVDoc('License')">
+                <option value="Available">✅ Available</option>
+                <option value="Not Available">❌ Not Available</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field" id="vLicenseNumberDiv"><label>License Number</label><input type="text" id="vLicenseNumber" placeholder="License number"></div>
+            <div class="field" id="vLicenseExpiryDiv"><label>License Expiry</label><input type="date" id="vLicenseExpiry"></div>
+          </div>
+          <div class="field hidden" id="vLicenseReasonDiv"><label>Reason</label><input type="text" id="vLicenseReason" placeholder="e.g. License nahi diya"></div>
+        </div>
+
+        <div class="field"><label>Remarks</label><input type="text" id="vRemarks" placeholder="Koi additional note"></div>
+
+        <!-- Photos -->
+        <div class="doc-block">
+          <div class="doc-block-title">📸 Document Photos (Optional)</div>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:8px;">TPI/RC/Insurance/PUC ka photo ya scan attach karein</p>
+          <input type="file" id="vPhotoInput" accept="image/*" multiple onchange="handlePhotoSelect(event,'v')" style="font-size:12px;margin-bottom:8px;">
+          <div id="vPhotoPreview" class="photo-preview-grid"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <button class="btn btn-primary" id="addVehBtn" onclick="submitVehicle()">➕ Record Save Karein</button>
+      <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="resetVehForm()">✖️ Cancel</button>
+    </div>
+  </div>
+
+  <!-- VEHICLE LIST -->
+  <div class="card">
+    <div class="card-header">
+      <h2>📋 Vehicle Records</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-pdf btn-sm" onclick="exportAllVehiclesPDF()">📄 Sab PDF</button>
+        <button class="btn btn-light btn-sm" onclick="loadVehicles()">🔄</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="filter-bar">
+        <input type="text" id="vehSearch" placeholder="🔍 Vehicle naam, Reg No, Contractor..." oninput="renderVehicleList()">
+        <select id="vehFilterType" onchange="renderVehicleList()">
+          <option value="">Sab Records</option>
+          <option value="inspection">🔍 Sirf Inspection</option>
+          <option value="document">📄 Sirf Documents</option>
+          <option value="both">🔗 Dono</option>
+        </select>
+      </div>
+      <div id="vehicleList"><div class="empty"><div class="icon">⏳</div><p>Loading...</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ GATE PASS ══════ -->
+<div class="page" id="page-gatepass">
+  <div class="card">
+    <div class="card-header"><h2>🎫 Temporary Gate Pass Add Karein</h2></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>Visitor / Person Name *</label><input type="text" id="gpName" placeholder="Visitor ka naam"></div>
+        <div class="field"><label>Mobile Number</label><input type="tel" id="gpMobile" maxlength="10" placeholder="10 digit"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Company / Purpose *</label><input type="text" id="gpCompany" placeholder="Company ya purpose"></div>
+        <div class="field"><label>ID Proof / Vehicle No.</label><input type="text" id="gpIdProof" placeholder="Aadhaar, DL ya Vehicle No."></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Valid From *</label><input type="date" id="gpFrom"></div>
+        <div class="field"><label>Valid Until *</label><input type="date" id="gpTo"></div>
+      </div>
+      <div class="field"><label>Remarks</label><input type="text" id="gpRemarks" placeholder="Koi note"></div>
+      <button class="btn btn-primary" id="addGpBtn" onclick="addGatePass()">➕ Gate Pass Add Karein</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>📋 Gate Pass Records</h2><button class="btn btn-light btn-sm" onclick="loadGatePasses()">🔄</button></div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Mobile</th><th>Company/Purpose</th><th>ID Proof</th><th>Valid From</th><th>Valid Until</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="gatepassBody"><tr><td colspan="9"><div class="empty"><div class="icon">📂</div><p>Loading...</p></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ REPORTS ══════ -->
+<div class="page" id="page-reports">
+  <div class="card">
+    <div class="card-header"><h2>📅 Daily Report</h2></div>
+    <div class="card-body">
+      <div class="field" style="max-width:220px;"><label>Date</label><input type="date" id="reportDate" onchange="renderDailyReport()"></div>
+      <div id="dailyGrid" class="report-grid"></div>
+      <div class="report-total"><span class="lbl">Total (Selected Date)</span><span class="val" id="dailyTotal">0</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>🗓️ Monthly Report</h2></div>
+    <div class="card-body">
+      <div class="field" style="max-width:220px;"><label>Month</label><input type="month" id="reportMonth" onchange="renderMonthlyReport()"></div>
+      <div id="monthlyGrid" class="report-grid"></div>
+      <div class="report-total"><span class="lbl">Total (Selected Month)</span><span class="val" id="monthlyTotal">0</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>📈 All-Time Contractor Report</h2></div>
+    <div class="card-body">
+      <div id="allTimeGrid" class="report-grid"></div>
+      <div class="report-total"><span class="lbl">Grand Total (All Time)</span><span class="val" id="allTimeTotal">0</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SETTINGS ══════ -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="card-header"><h2>🚨 Emergency Contacts</h2></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>Safety Officer</label><input type="tel" id="ecSafety" placeholder="Mobile number"></div>
+        <div class="field"><label>First Aid / Medical</label><input type="tel" id="ecMedical" placeholder="Mobile number"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Fire Emergency</label><input type="tel" id="ecFire" placeholder="Mobile number"></div>
+        <div class="field"><label>Site Supervisor</label><input type="tel" id="ecSupervisor" placeholder="Mobile number"></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveEmergencyContacts()">💾 Save Contacts</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>🔗 Worker Form Link</h2></div>
+    <div class="card-body"><p style="font-size:13px;background:#f8faff;padding:12px;border-radius:8px;font-weight:600;">worker-form.html</p></div>
+  </div>
+</div>
+
+<!-- EDIT INDUCTION MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <h3 style="font-family:'Space Grotesk',sans-serif;color:var(--navy);margin-bottom:14px;">✏️ Record Edit Karein</h3>
+    <div class="row"><div class="field"><label>Contractor</label><input type="text" id="editContractor"></div><div class="field"><label>Name</label><input type="text" id="editName"></div></div>
+    <div class="row"><div class="field"><label>Designation</label><input type="text" id="editDesignation"></div><div class="field"><label>Mobile</label><input type="tel" id="editMobile" maxlength="10"></div></div>
+    <div class="row"><div class="field"><label>ID/Aadhaar</label><input type="text" id="editEmpId"></div><div class="field"><label>Date</label><input type="date" id="editDate"></div></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-outline btn-block" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn btn-success btn-block" id="saveEditBtn" onclick="saveEdit()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT VEHICLE MODAL -->
+<div class="modal-overlay" id="editVehicleModal">
+  <div class="modal-box" style="max-width:520px;max-height:90vh;overflow-y:auto;">
+    <h3 style="font-family:'Space Grotesk',sans-serif;color:var(--navy);margin-bottom:14px;">✏️ Vehicle Edit Karein</h3>
+    <div class="row">
+      <div class="field"><label>Contractor *</label>
+        <select id="vEditContractor" onchange="chk('vEditOtherDiv',this.value==='Other')">
+          <option value="">-- Select --</option><option>TCC</option><option>HAPBCO</option><option>AYOKI FABRICON</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field hidden" id="vEditOtherDiv"><label>Other Contractor</label><input type="text" id="vEditOtherContractor"></div>
+    </div>
+    <div class="row"><div class="field"><label>Vehicle Name *</label><input type="text" id="vEditName"></div><div class="field"><label>Reg No.</label><input type="text" id="vEditRegNo"></div></div>
+
+    <div id="vEditInspSection" class="hidden">
+      <hr class="divider"><div class="vh-section-tag insp">🔍 INSPECTION</div>
+      <div class="row">
+        <div class="field"><label>Done?</label><select id="vEditInspDone" onchange="chk('vEditInspDateDiv',this.value==='Yes')"><option value="Yes">✅ Yes</option><option value="No">❌ No</option></select></div>
+        <div class="field" id="vEditInspDateDiv"><label>Date</label><input type="date" id="vEditInspDate"></div>
+      </div>
+      <div class="field"><label>Observation</label><textarea id="vEditObservation"></textarea></div>
+      <div class="row">
+        <div class="field"><label>Status</label><select id="vEditInspStatus"><option value="Open">🟡 Open</option><option value="In Progress">🔵 In Progress</option><option value="Resolved">✅ Resolved</option></select></div>
+        <div class="field"><label>Inspector</label><input type="text" id="vEditInspector"></div>
+      </div>
+    </div>
+
+    <div id="vEditDocSection" class="hidden">
+      <hr class="divider"><div class="vh-section-tag doc">📄 DOCUMENTS</div>
+      <div class="doc-block"><div class="doc-block-title">🛠️ TPI</div><div class="row">
+        <div class="field"><label>Status</label><select id="vEditTPIStatus" onchange="toggleVEditDoc('TPI')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option><option value="N/A">➖ N/A</option></select></div>
+        <div class="field" id="vEditTPIExpiryDiv"><label>Expiry</label><input type="date" id="vEditTPIExpiry"></div>
+        <div class="field hidden" id="vEditTPIReasonDiv"><label>Reason</label><input type="text" id="vEditTPIReason"></div>
+      </div><div class="field" id="vEditTPINumberDiv"><label>TPI Cert No.</label><input type="text" id="vEditTPINumber"></div></div>
+      <div class="doc-block"><div class="doc-block-title">📋 RC</div><div class="row">
+        <div class="field"><label>Status</label><select id="vEditRCStatus" onchange="toggleVEditDoc('RC')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option></select></div>
+        <div class="field" id="vEditRCExpiryDiv"><label>Expiry</label><input type="date" id="vEditRCExpiry"></div>
+        <div class="field hidden" id="vEditRCReasonDiv"><label>Reason</label><input type="text" id="vEditRCReason"></div>
+      </div><div class="field"><label>RC Number</label><input type="text" id="vEditRCNumber"></div></div>
+      <div class="doc-block"><div class="doc-block-title">🛡️ Insurance</div><div class="row">
+        <div class="field"><label>Status</label><select id="vEditInsuranceStatus" onchange="toggleVEditDoc('Insurance')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option></select></div>
+        <div class="field" id="vEditInsuranceExpiryDiv"><label>Expiry</label><input type="date" id="vEditInsuranceExpiry"></div>
+        <div class="field hidden" id="vEditInsuranceReasonDiv"><label>Reason</label><input type="text" id="vEditInsuranceReason"></div>
+      </div><div class="field"><label>Policy No.</label><input type="text" id="vEditInsuranceNumber"></div></div>
+      <div class="doc-block"><div class="doc-block-title">🌫️ PUC</div><div class="row">
+        <div class="field"><label>Status</label><select id="vEditPUCStatus" onchange="toggleVEditDoc('PUC')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option></select></div>
+        <div class="field" id="vEditPUCExpiryDiv"><label>Expiry</label><input type="date" id="vEditPUCExpiry"></div>
+        <div class="field hidden" id="vEditPUCReasonDiv"><label>Reason</label><input type="text" id="vEditPUCReason"></div>
+      </div><div class="field"><label>PUC Cert No.</label><input type="text" id="vEditPUCNumber"></div></div>
+      <div class="doc-block"><div class="doc-block-title">🏋️ Fitness</div><div class="row">
+        <div class="field"><label>Status</label><select id="vEditFitnessStatus" onchange="toggleVEditDoc('Fitness')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option><option value="N/A">➖ N/A</option></select></div>
+        <div class="field" id="vEditFitnessExpiryDiv"><label>Expiry</label><input type="date" id="vEditFitnessExpiry"></div>
+        <div class="field hidden" id="vEditFitnessReasonDiv"><label>Reason</label><input type="text" id="vEditFitnessReason"></div>
+      </div><div class="field" id="vEditFitnessNumberDiv"><label>Fitness Cert No.</label><input type="text" id="vEditFitnessNumber"></div></div>
+      <div class="doc-block"><div class="doc-block-title">👷 Operator License</div>
+        <div class="row"><div class="field"><label>Operator</label><input type="text" id="vEditOperator"></div>
+        <div class="field"><label>Status</label><select id="vEditLicenseStatus" onchange="toggleVEditDoc('License')"><option value="Available">✅ Available</option><option value="Not Available">❌ Not Available</option></select></div></div>
+        <div class="row"><div class="field" id="vEditLicenseNumberDiv"><label>License No.</label><input type="text" id="vEditLicenseNumber"></div>
+        <div class="field" id="vEditLicenseExpiryDiv"><label>Expiry</label><input type="date" id="vEditLicenseExpiry"></div></div>
+        <div class="field hidden" id="vEditLicenseReasonDiv"><label>Reason</label><input type="text" id="vEditLicenseReason"></div>
+      </div>
+      <div class="field"><label>Remarks</label><input type="text" id="vEditRemarks"></div>
+
+      <!-- Renewal History in edit -->
+      <div id="vEditRenewalSection">
+        <div class="vh-section-tag doc" style="margin-top:10px;">📅 RENEWAL HISTORY</div>
+        <div id="vEditRenewalList"></div>
+      </div>
+    </div>
+
+    <!-- Photos in edit -->
+    <div id="vEditPhotoSection">
+      <hr class="divider">
+      <div class="doc-block-title" style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;">📸 Document Photos</div>
+      <input type="file" id="vEditPhotoInput" accept="image/*" multiple onchange="handlePhotoSelect(event,'vEdit')" style="font-size:12px;margin-bottom:8px;">
+      <div id="vEditPhotoPreview" class="photo-preview-grid"></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline btn-block" onclick="closeModal('editVehicleModal')">Cancel</button>
+      <button class="btn btn-success btn-block" id="saveVehEditBtn" onclick="saveVehicleEdit()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT GATE PASS MODAL -->
+<div class="modal-overlay" id="editGatepassModal">
+  <div class="modal-box">
+    <h3 style="font-family:'Space Grotesk',sans-serif;color:var(--navy);margin-bottom:14px;">✏️ Gate Pass Edit Karein</h3>
+    <div class="row"><div class="field"><label>Name *</label><input type="text" id="gpEditName"></div><div class="field"><label>Mobile</label><input type="tel" id="gpEditMobile" maxlength="10"></div></div>
+    <div class="row"><div class="field"><label>Company/Purpose *</label><input type="text" id="gpEditCompany"></div><div class="field"><label>ID Proof/Vehicle</label><input type="text" id="gpEditIdProof"></div></div>
+    <div class="row"><div class="field"><label>Valid From *</label><input type="date" id="gpEditFrom"></div><div class="field"><label>Valid Until *</label><input type="date" id="gpEditTo"></div></div>
+    <div class="field"><label>Remarks</label><input type="text" id="gpEditRemarks"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-outline btn-block" onclick="closeModal('editGatepassModal')">Cancel</button>
+      <button class="btn btn-success btn-block" id="saveGpEditBtn" onclick="saveGatePassEdit()">💾 Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal-box" style="text-align:center;">
+    <h3 style="font-family:'Space Grotesk',sans-serif;color:var(--navy);margin-bottom:14px;">📱 Worker QR Code</h3>
+    <div id="qrcode" style="display:flex;justify-content:center;margin:12px 0;"></div>
+    <p style="font-size:14px;font-weight:700;" id="qrName"></p>
+    <p style="font-size:12px;color:var(--muted);" id="qrDetail"></p>
+    <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="closeModal('qrModal')">Band Karein</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+// ══════════════════════ MENU — wired FIRST ══════════════════════
+(function(){
+  const btn=document.getElementById('menuBtn');
+  const menu=document.getElementById('navMenu');
+  if(btn&&menu){
+    btn.addEventListener('click',function(e){e.stopPropagation();menu.classList.toggle('hidden');});
+    document.addEventListener('click',function(){menu.classList.add('hidden');});
+  }
+})();
+
+// ══════════════════════ FIREBASE REST ══════════════════════
+const PID="safety-induction-record";
+const FB="https://firestore.googleapis.com/v1/projects/"+PID+"/databases/(default)/documents";
+
+function toF(obj){
+  const f={};
+  for(const[k,v]of Object.entries(obj)) f[k]={stringValue:String(v==null?'':v)};
+  return f;
+}
+function fromF(fields){
+  const o={};
+  // Strip leading smart-quote/apostrophe AND any stray 'L artifact from old Firestore writes
+  const clean=s=>{
+    if(typeof s!=='string') return s;
+    // Remove leading quote chars (Unicode curly quotes, straight quote, backtick)
+    let r=s.replace(/^[\u2018\u2019\u201C\u201D\u0027\u0022\u0060]+/,'').trimStart();
+    // If the result starts with 'L ' or just 'L' before a known status word, strip it
+    r=r.replace(/^L\s+(Not Available|Available|N\/A)/i,'$1');
+    return r;
+  };
+  for(const[k,v]of Object.entries(fields||{})){
+    const raw=v.stringValue??v.integerValue??v.booleanValue??'';
+    o[k]=clean(raw);
+  }
+  return o;
+}
+function docId(name){return name.split('/').pop();}
+
+async function getAll(col){
+  let docs=[],pt;
+  do{
+    const url=FB+'/'+col+'?pageSize=300'+(pt?'&pageToken='+pt:'');
+    const r=await fetch(url);
+    if(r.status===404) return docs;
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+    const d=await r.json();
+    (d.documents||[]).forEach(x=>docs.push({id:docId(x.name),...fromF(x.fields)}));
+    pt=d.nextPageToken;
+  }while(pt);
+  return docs;
+}
+async function addRec(col,data){
+  const r=await fetch(FB+'/'+col,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:toF(data)})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+  return r.json();
+}
+async function updateRec(col,id,data){
+  const mask=Object.keys(data).map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');
+  const r=await fetch(FB+'/'+col+'/'+id+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:toF(data)})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+}
+async function deleteRec(col,id){
+  const r=await fetch(FB+'/'+col+'/'+id,{method:'DELETE'});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+}
+async function getOne(col,id){
+  const r=await fetch(FB+'/'+col+'/'+id);
+  if(r.status===404) return null;
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+  return fromF((await r.json()).fields);
+}
+async function setOne(col,id,data){
+  const r=await fetch(FB+'/'+col+'/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:toF(data)})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||r.statusText);}
+}
+
+// ══════════════════════ STORES ══════════════════════
+let allRecords=[],allVehicles=[],allGatePasses=[];
+const KNOWN=['TCC','HAPBCO','AYOKI FABRICON'];
+const DOC_TYPES=[
+  {key:'tpi',label:'TPI'},{key:'rc',label:'RC'},{key:'insurance',label:'Insurance'},
+  {key:'puc',label:'PUC'},{key:'fitness',label:'Fitness'},{key:'license',label:'Operator License'}
+];
+
+// ══════════════════════ HELPERS ══════════════════════
+function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+function chk(id,show){document.getElementById(id).classList.toggle('hidden',!show);}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.className='',3000);
+}
+function getContractor(selId,otherId){
+  const v=document.getElementById(selId).value;
+  return v==='Other'?document.getElementById(otherId).value.trim():v;
+}
+function daysLeft(expiry){
+  if(!expiry) return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  const exp=new Date(expiry);
+  return Math.round((exp-today)/(1000*60*60*24));
+}
+function savePDF(doc,filename){
+  try{
+    const blob=doc.output('blob');
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+  }catch(err){showToast('PDF error: '+err.message,'error');}
+}
+
+// docBadge — no stray characters, N/A shown cleanly
+function docBadge(status,expiry,reason,num){
+  const numLine=num?'<div style="font-size:10px;color:var(--muted);">No. '+esc(num)+'</div>':'';
+  // Aggressively clean any stray prefix characters
+  const st=String(status||'')
+    .replace(/^[\u2018\u2019\u201C\u201D\u0027\u0022\u0060]+/,'')
+    .replace(/^L\s+(Not Available|Available|N\/A)/i,'$1')
+    .trim();
+  if(!st||st==='N/A') return '<span class="pill pill-gray">➖ N/A</span><div style="font-size:10px;color:var(--muted);">Is vehicle pe lagu nahi</div>';
+  if(st==='Not Available') return '<span class="pill pill-no">❌ Not Available</span>'+(reason?'<div style="font-size:10px;color:var(--muted);">'+esc(reason)+'</div>':'')+numLine;
+  const d=daysLeft(expiry);
+  if(expiry){
+    if(d<0) return '<span class="pill pill-no">❌ Expired '+Math.abs(d)+'d ago</span><div style="font-size:10px;color:var(--muted);">'+expiry+'</div>'+numLine;
+    if(d===0) return '<span class="pill pill-no">⚠️ Aaj Expire</span><div style="font-size:10px;color:var(--muted);">'+expiry+'</div>'+numLine;
+    if(d<=30) return '<span class="pill pill-amber">⏳ '+d+' din baaki</span><div style="font-size:10px;color:var(--muted);">till '+expiry+'</div>'+numLine;
+    return '<span class="pill pill-yes">✅ '+d+' din baaki</span><div style="font-size:10px;color:var(--muted);">till '+expiry+'</div>'+numLine;
+  }
+  return '<span class="pill pill-yes">✅ Available</span>'+numLine;
+}
+function statusBadge(s){
+  if(s==='Resolved') return '<span class="pill pill-yes">✅ Resolved</span>';
+  if(s==='In Progress') return '<span class="pill pill-blue">🔵 In Progress</span>';
+  return '<span class="pill pill-amber">🟡 Open</span>';
+}
+function typeBadge(t){
+  if(t==='both') return '<span class="pill pill-purple">🔗 Dono</span>';
+  if(t==='inspection') return '<span class="pill pill-blue">🔍 Inspection</span>';
+  return '<span class="pill pill-amber">📄 Documents</span>';
+}
+function gpStatus(from,to){
+  const today=new Date().toISOString().split('T')[0];
+  if(!to) return '—';
+  if(to<today) return '<span class="pill pill-no">❌ Expired</span>';
+  if(from&&from>today) return '<span class="pill pill-amber">⏳ Upcoming</span>';
+  return '<span class="pill pill-yes">✅ Active</span>';
+}
+
+function toggleVDoc(doc){
+  const s=document.getElementById('v'+doc+'Status').value;
+  const isNA=s==='N/A';
+  chk('v'+doc+'ExpiryDiv', s==='Available');
+  chk('v'+doc+'ReasonDiv', s==='Not Available');
+  const nd=document.getElementById('v'+doc+'NumberDiv');
+  if(nd) nd.classList.toggle('hidden',isNA);
+}
+function toggleVEditDoc(doc){
+  const s=document.getElementById('vEdit'+doc+'Status').value;
+  const isNA=s==='N/A';
+  chk('vEdit'+doc+'ExpiryDiv', s==='Available');
+  chk('vEdit'+doc+'ReasonDiv', s==='Not Available');
+  const nd=document.getElementById('vEdit'+doc+'NumberDiv');
+  if(nd) nd.classList.toggle('hidden',isNA);
+}
+
+// ══════════════════════ PHOTOS ══════════════════════
+let pendingPhotos={v:[],vEdit:[]};
+
+function compressImage(file,maxDim,quality){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width,h=img.height;
+        if(w>h&&w>maxDim){h=Math.round(h*maxDim/w);w=maxDim;}
+        else if(h>maxDim){w=Math.round(w*maxDim/h);h=maxDim;}
+        const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg',quality));
+      };
+      img.onerror=reject;img.src=e.target.result;
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+async function handlePhotoSelect(event,prefix){
+  for(const file of Array.from(event.target.files||[])){
+    try{
+      const dataUrl=await compressImage(file,800,0.6);
+      if(dataUrl.length>900000){showToast(file.name+' bahut badi hai','error');continue;}
+      pendingPhotos[prefix].push({name:file.name,dataUrl});
+    }catch(e){showToast('Photo error','error');}
+  }
+  renderPhotoPreview(prefix);event.target.value='';
+}
+function renderPhotoPreview(prefix){
+  const w=document.getElementById(prefix+'PhotoPreview');if(!w)return;
+  w.innerHTML=pendingPhotos[prefix].map((p,i)=>
+    '<div class="photo-thumb"><img src="'+p.dataUrl+'" onclick="openLightbox(\''+prefix+'\','+i+')"><button class="photo-remove" onclick="removePhoto(\''+prefix+'\','+i+')">✕</button></div>'
+  ).join('');
+}
+function removePhoto(prefix,idx){pendingPhotos[prefix].splice(idx,1);renderPhotoPreview(prefix);}
+function openLightbox(prefix,idx){
+  document.getElementById('lightboxImg').src=pendingPhotos[prefix][idx].dataUrl;
+  document.getElementById('photoLightbox').classList.add('show');
+}
+function openVehLightbox(vehId,idx){
+  const v=allVehicles.find(x=>x.id===vehId);if(!v)return;
+  try{document.getElementById('lightboxImg').src=JSON.parse(v.photos||'[]')[idx].dataUrl;document.getElementById('photoLightbox').classList.add('show');}catch(e){}
+}
+function closeLightbox(){document.getElementById('photoLightbox').classList.remove('show');}
+function photosToStr(prefix){return pendingPhotos[prefix].length?JSON.stringify(pendingPhotos[prefix]):'';}
+function loadPhotos(prefix,jsonStr){
+  try{pendingPhotos[prefix]=jsonStr?JSON.parse(jsonStr):[];}catch(e){pendingPhotos[prefix]=[];}
+  renderPhotoPreview(prefix);
+}
+
+// ══════════════════════ RENEWAL HISTORY ══════════════════════
+function addRenewals(existingJson,oldV,newData){
+  let h;try{h=existingJson?JSON.parse(existingJson):[];}catch(e){h=[];}
+  DOC_TYPES.forEach(dt=>{
+    const old=oldV[dt.key+'Expiry'],nw=newData[dt.key+'Expiry'];
+    if(old&&nw&&old!==nw) h.unshift({doc:dt.label,oldExpiry:old,newExpiry:nw,renewedOn:new Date().toISOString().split('T')[0]});
+  });
+  return JSON.stringify(h.slice(0,50));
+}
+function renderRenewalList(elId,jsonStr){
+  const el=document.getElementById(elId);if(!el)return;
+  let h;try{h=jsonStr?JSON.parse(jsonStr):[];}catch(e){h=[];}
+  if(!h.length){el.innerHTML='<p style="font-size:12px;color:var(--muted);">Koi renewal history nahi abhi tak</p>';return;}
+  el.innerHTML=h.map(x=>'<div class="renewal-item"><div class="ri-doc">'+esc(x.doc)+' renewed</div><div class="ri-detail">'+esc(x.oldExpiry)+' → '+esc(x.newExpiry)+' (on '+esc(x.renewedOn)+')</div></div>').join('');
+}
+
+// ══════════════════════ NAV ══════════════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-menu-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('navMenu').classList.add('hidden');
+  const items=document.querySelectorAll('.nav-menu-item');
+  const map={dashboard:0,vehicle:1,gatepass:2,reports:3,settings:4};
+  if(map[name]!==undefined) items[map[name]].classList.add('active');
+  if(name==='vehicle') loadVehicles();
+  else if(name==='gatepass') loadGatePasses();
+  else if(name==='reports'){renderDailyReport();renderMonthlyReport();renderAllTimeReport();}
+}
+
+// ══════════════════════ INDUCTION ══════════════════════
+async function loadRecords(){
+  try{
+    allRecords=await getAll('inductions');
+    allRecords.sort((a,b)=>(b.timestamp||'').localeCompare(a.timestamp||''));
+    updateStats();renderContractorGrid();populateFilters();renderTable();
+    renderDailyReport();renderMonthlyReport();renderAllTimeReport();
+  }catch(err){showToast('Load error: '+err.message,'error');}
+}
+function updateStats(){
+  const today=new Date().toISOString().split('T')[0],month=today.slice(0,7);
+  document.getElementById('statTotal').textContent=allRecords.length;
+  document.getElementById('statToday').textContent=allRecords.filter(r=>r.date===today).length;
+  document.getElementById('statMonth').textContent=allRecords.filter(r=>(r.date||'').startsWith(month)).length;
+  document.getElementById('statContractors').textContent=new Set(allRecords.map(r=>r.contractor).filter(Boolean)).size;
+}
+function renderContractorGrid(){
+  const counts={};allRecords.forEach(r=>{const c=r.contractor||'Unknown';counts[c]=(counts[c]||0)+1;});
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const g=document.getElementById('contractorGrid');
+  g.innerHTML=entries.length?entries.map(([n,c])=>'<div class="report-item"><div class="name">🏗️ '+esc(n)+'</div><div class="count">'+c+'</div><div class="sub">workers</div></div>').join(''):'<div class="empty"><div class="icon">📂</div><p>Koi record nahi</p></div>';
+}
+function populateFilters(){
+  const c=[...new Set(allRecords.map(r=>r.contractor).filter(Boolean))].sort();
+  const d=[...new Set(allRecords.map(r=>r.date).filter(Boolean))].sort().reverse();
+  document.getElementById('filterContractor').innerHTML='<option value="">Sab Contractors</option>'+c.map(x=>'<option>'+esc(x)+'</option>').join('');
+  document.getElementById('filterDate').innerHTML='<option value="">Sab Dates</option>'+d.map(x=>'<option>'+x+'</option>').join('');
+}
+function renderTable(){
+  const s=document.getElementById('searchInput').value.toLowerCase().trim();
+  const fc=document.getElementById('filterContractor').value;
+  const fd=document.getElementById('filterDate').value;
+  let f=allRecords.filter(r=>{
+    const ms=!s||(r.name||'').toLowerCase().includes(s)||(r.empId||'').toLowerCase().includes(s)||(r.mobile||'').includes(s)||(r.contractor||'').toLowerCase().includes(s);
+    return ms&&(!fc||r.contractor===fc)&&(!fd||r.date===fd);
+  });
+  const b=document.getElementById('recordsBody');
+  if(!f.length){b.innerHTML='<tr><td colspan="10"><div class="empty"><div class="icon">🔍</div><p>Koi record nahi</p></div></td></tr>';return;}
+  b.innerHTML=f.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+(r.date||'—')+'</td><td>'+(r.time||'—')+'</td><td><span class="pill pill-blue">'+esc(r.contractor)+'</span></td><td><b>'+esc(r.name)+'</b></td><td>'+esc(r.designation)+'</td><td>'+esc(r.mobile)+'</td><td>'+esc(r.empId)+'</td><td><span class="pill '+(r.medicallyFit==='Yes'?'pill-yes':'pill-no')+'">'+(r.medicallyFit==='Yes'?'Fit':'Unfit')+'</span></td><td><button class="btn btn-outline btn-sm" onclick="showQR(\''+r.id+'\')">📱</button> <button class="btn btn-outline btn-sm" onclick="openEdit(\''+r.id+'\')">✏️</button> <button class="btn btn-danger btn-sm" onclick="delRecord(\''+r.id+'\')">🗑️</button></td></tr>').join('');
+}
+async function delRecord(id){
+  if(!confirm('Delete?'))return;
+  try{await deleteRec('inductions',id);allRecords=allRecords.filter(r=>r.id!==id);updateStats();renderContractorGrid();populateFilters();renderTable();showToast('Deleted ✅','success');}
+  catch(err){showToast('Error: '+err.message,'error');}
+}
+let editId=null;
+function openEdit(id){
+  const r=allRecords.find(x=>x.id===id);if(!r)return;editId=id;
+  document.getElementById('editContractor').value=r.contractor||'';document.getElementById('editName').value=r.name||'';
+  document.getElementById('editDesignation').value=r.designation||'';document.getElementById('editMobile').value=r.mobile||'';
+  document.getElementById('editEmpId').value=r.empId||'';document.getElementById('editDate').value=r.date||'';
+  document.getElementById('editModal').classList.add('show');
+}
+async function saveEdit(){
+  if(!editId)return;
+  const btn=document.getElementById('saveEditBtn');btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{
+    const u={contractor:document.getElementById('editContractor').value.trim(),name:document.getElementById('editName').value.trim(),designation:document.getElementById('editDesignation').value.trim(),mobile:document.getElementById('editMobile').value.trim(),empId:document.getElementById('editEmpId').value.trim(),date:document.getElementById('editDate').value};
+    await updateRec('inductions',editId,u);const i=allRecords.findIndex(r=>r.id===editId);allRecords[i]={...allRecords[i],...u};
+    renderTable();closeModal('editModal');showToast('Updated ✅','success');
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='💾 Save';btn.disabled=false;}
+}
+
+// QR
+let qrObj=null;
+function showQR(id){
+  const r=allRecords.find(x=>x.id===id);if(!r)return;
+  document.getElementById('qrName').textContent=r.name;document.getElementById('qrDetail').textContent='Contractor: '+r.contractor+' | '+r.designation+' | '+r.date;
+  const d=document.getElementById('qrcode');d.innerHTML='';
+  try{if(qrObj)qrObj.clear();}catch(e){}
+  qrObj=new QRCode(d,{text:'Name:'+r.name+'\nContractor:'+r.contractor+'\nMobile:'+r.mobile+'\nID:'+r.empId+'\nDate:'+r.date,width:160,height:160});
+  document.getElementById('qrModal').classList.add('show');
+}
+
+// CSV/PDF
+function exportCSV(){
+  if(!allRecords.length){showToast('No data','error');return;}
+  const h=['Date','Time','Contractor','Name','Designation','Mobile','EmpID','Prior Induction','Rules','Medical'];
+  const csv=[h,...allRecords.map(r=>[r.date,r.time,r.contractor,r.name,r.designation,r.mobile,r.empId,r.inductionBefore,r.rulesUnderstood,r.medicallyFit])].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='induction_'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+  showToast('CSV downloading 📥','success');
+}
+function exportPDF(){
+  if(!allRecords.length||!window.jspdf){showToast('No data or PDF loading','error');return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape'});
+  doc.setFontSize(16);doc.text('Safety Induction Records',14,15);doc.setFontSize(9);doc.text('Generated: '+new Date().toLocaleString('en-IN'),14,21);
+  doc.autoTable({head:[['#','Date','Time','Contractor','Name','Designation','Mobile','ID/Aadhaar','Prior','Rules','Medical']],body:allRecords.map((r,i)=>[i+1,r.date,r.time,r.contractor,r.name,r.designation,r.mobile,r.empId,r.inductionBefore,r.rulesUnderstood,r.medicallyFit]),startY:26,styles:{fontSize:7},headStyles:{fillColor:[15,30,61]}});
+  savePDF(doc,'induction_'+new Date().toISOString().split('T')[0]+'.pdf');showToast('PDF downloading 📄','success');
+}
+
+// ══════════════════════ VEHICLE ══════════════════════
+let currentMode=null;
+
+function selectVehMode(mode){
+  currentMode=mode;
+  document.querySelectorAll('.vh-mode-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('modeCard-'+mode).classList.add('selected');
+  chk('vInspectionSection',mode==='inspection'||mode==='both');
+  chk('vDocumentSection',mode==='document'||mode==='both');
+  const t={inspection:'🔍 Vehicle Inspection Add Karein',document:'📄 Vehicle Documents Add Karein',both:'🔗 Inspection + Documents Add Karein'};
+  document.getElementById('vehFormTitle').textContent=t[mode];
+  document.getElementById('vehFormCard').classList.remove('hidden');
+  document.getElementById('vehFormCard').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function resetVehForm(){
+  currentMode=null;
+  document.querySelectorAll('.vh-mode-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('vehFormCard').classList.add('hidden');
+  ['vContractor','vName','vRegNo','vInspDate','vObservation','vInspector','vRemarks'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('vContractor').value='';chk('vOtherContractorDiv',false);document.getElementById('vOtherContractor').value='';
+  document.getElementById('vInspDone').value='Yes';document.getElementById('vInspStatus').value='Open';chk('vInspDateDiv',true);
+  ['TPI','RC','Insurance','PUC','Fitness'].forEach(d=>{
+    document.getElementById('v'+d+'Status').value='Available';
+    ['Number','Expiry','Reason'].forEach(f=>{const el=document.getElementById('v'+d+f);if(el) el.value='';});
+    toggleVDoc(d);
+  });
+  document.getElementById('vLicenseStatus').value='Available';
+  ['vLicenseNumber','vLicenseExpiry','vLicenseReason','vOperator'].forEach(id=>document.getElementById(id).value='');
+  toggleVDoc('License');
+  pendingPhotos.v=[];renderPhotoPreview('v');
+  const fi=document.getElementById('vPhotoInput');if(fi) fi.value='';
+}
+
+async function loadVehicles(){
+  try{
+    allVehicles=await getAll('vehicles');
+    allVehicles.sort((a,b)=>(b.timestamp||'').localeCompare(a.timestamp||''));
+    document.getElementById('statVehicles').textContent=allVehicles.length;
+    renderVehicleList();renderExpiryAlerts();renderActionRequired();
+  }catch(err){
+    document.getElementById('vehicleList').innerHTML='<div class="empty"><div class="icon">⚠️</div><p>'+esc(err.message)+'</p></div>';
+  }
+}
+
+// ══ ACTION REQUIRED (only expired or N/A — urgent) ══
+function renderActionRequired(){
+  const wrap=document.getElementById('actionRequiredList');if(!wrap)return;
+  const today=new Date().toISOString().split('T')[0];
+  let pvs=[];
+  allVehicles.forEach(v=>{
+    if(v.recordType!=='document'&&v.recordType!=='both') return;
+    let issues=[];
+    DOC_TYPES.forEach(dt=>{
+      const s=v[dt.key+'Status'],e=v[dt.key+'Expiry'];
+      if(s==='N/A') return;
+      if(s==='Not Available'){issues.push({label:dt.label,kind:'na'});return;}
+      if(e){const d=daysLeft(e);if(d<0&&d>=-30) issues.push({label:dt.label,kind:'exp',days:d});}
+    });
+    if(issues.length) pvs.push({v,issues});
+  });
+  pvs.sort((a,b)=>b.issues.length-a.issues.length);
+  if(!pvs.length){wrap.innerHTML='<div class="empty"><div class="icon">✅</div><p>Sab vehicles theek hain — koi urgent action nahi!</p></div>';return;}
+  wrap.innerHTML=pvs.map(pv=>{
+    const v=pv.v;
+    const tags=pv.issues.map(i=>'<span class="issue-tag '+(i.kind==='na'?'na':'exp')+'">'+esc(i.label)+(i.kind==='exp'?' ('+Math.abs(i.days)+'d ago)':' (N/A)')+'</span>').join('');
+    return '<div class="action-veh-card">'+
+      '<div class="action-veh-title">🚛 '+esc(v.name)+(v.regNo?' ('+esc(v.regNo)+')':'')+'</div>'+
+      '<div class="action-veh-sub">'+esc(v.contractor||'—')+'</div>'+
+      '<div class="action-veh-issues">'+tags+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+        '<button class="btn btn-outline btn-sm" onclick="showPage(\'vehicle\');setTimeout(()=>{const el=document.getElementById(\'vehBody-'+v.id+'\');if(el){el.classList.add(\'open\');el.scrollIntoView({behavior:\'smooth\'});}},300)">👁️ Dekho</button>'+
+        '<button class="btn btn-wa btn-sm" onclick="sendWAReminder(\''+v.id+'\')">📱 WA Reminder</button>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ══ EXPIRY ALERTS (within 30-day window: ±30 days) ══
+function renderExpiryAlerts(){
+  const wrap=document.getElementById('expiryAlertList');if(!wrap)return;
+  let alerts=[];
+  allVehicles.forEach(v=>{
+    if(v.recordType!=='document'&&v.recordType!=='both') return;
+    DOC_TYPES.forEach(dt=>{
+      const s=v[dt.key+'Status'],e=v[dt.key+'Expiry'];
+      if(s==='N/A'||s==='Not Available') return;
+      if(!e) return;
+      const d=daysLeft(e);
+      if(d!=null && d>=-30 && d<=30) alerts.push({v,doc:dt.label,days:d,expiry:e,kind:d<0?'exp':'soon'});
+    });
+  });
+  alerts.sort((a,b)=>a.days-b.days);
+  if(!alerts.length){wrap.innerHTML='<div class="empty"><div class="icon">✅</div><p>Koi document ±30 din mein expire nahi ho raha!</p></div>';return;}
+  wrap.innerHTML='<div class="alert-list">'+alerts.map(a=>{
+    const badge=a.kind==='exp'?'<span class="alert-badge exp">Expired '+ Math.abs(a.days)+'d ago</span>':'<span class="alert-badge soon">'+(a.days===0?'Aaj Expire':a.days+' din baaki')+'</span>';
+    return '<div class="alert-item '+(a.kind==='exp'?'expired':'')+'">'+
+      '<div class="alert-info"><div class="alert-title">🚛 '+esc(a.v.name)+' — '+esc(a.doc)+'</div>'+
+      '<div class="alert-sub">'+esc(a.v.contractor||'—')+' | Expiry: '+a.expiry+'</div></div>'+
+      badge+'</div>';
+  }).join('')+'</div>';
+}
+
+// ══ VEHICLE LIST ══
+function renderVehicleList(){
+  const s=(document.getElementById('vehSearch').value||'').toLowerCase().trim();
+  const ft=document.getElementById('vehFilterType').value;
+  let list=allVehicles.filter(v=>{
+    const ms=!s||(v.name||'').toLowerCase().includes(s)||(v.regNo||'').toLowerCase().includes(s)||(v.contractor||'').toLowerCase().includes(s);
+    return ms&&(!ft||v.recordType===ft);
+  });
+  const wrap=document.getElementById('vehicleList');
+  if(!list.length){wrap.innerHTML='<div class="empty"><div class="icon">🚛</div><p>Koi vehicle record nahi</p></div>';return;}
+  wrap.innerHTML=list.map(v=>{
+    const hasInsp=v.recordType==='inspection'||v.recordType==='both';
+    const hasDoc=v.recordType==='document'||v.recordType==='both';
+    let inspBlock='',docBlock='',photoBlock='',renewalBlock='';
+    if(hasInsp){
+      inspBlock='<div class="veh-detail-section"><div class="veh-detail-title">🔍 Inspection Details</div><div class="veh-detail-grid">'+
+        '<div class="veh-field"><div class="vfl">Done</div><div class="vfv">'+(v.inspectionDone==='Yes'?'✅ Yes':'❌ No')+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Date</div><div class="vfv">'+(v.inspectionDate||'—')+'</div></div>'+
+        '<div class="veh-field full"><div class="vfl">Observation</div><div class="vfv">'+esc(v.observation||'—')+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Status</div><div class="vfv">'+statusBadge(v.inspStatus)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Inspector</div><div class="vfv">'+esc(v.inspector||'—')+'</div></div>'+
+        '</div></div>';
+    }
+    if(hasDoc){
+      docBlock='<div class="veh-detail-section"><div class="veh-detail-title">📄 Document Status</div><div class="veh-detail-grid">'+
+        '<div class="veh-field"><div class="vfl">TPI</div><div class="vfv">'+docBadge(v.tpiStatus,v.tpiExpiry,v.tpiReason,v.tpiNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">RC</div><div class="vfv">'+docBadge(v.rcStatus,v.rcExpiry,v.rcReason,v.rcNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Insurance</div><div class="vfv">'+docBadge(v.insuranceStatus,v.insuranceExpiry,v.insuranceReason,v.insuranceNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">PUC</div><div class="vfv">'+docBadge(v.pucStatus,v.pucExpiry,v.pucReason,v.pucNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Fitness</div><div class="vfv">'+docBadge(v.fitnessStatus,v.fitnessExpiry,v.fitnessReason,v.fitnessNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Operator License</div><div class="vfv">'+docBadge(v.licenseStatus,v.licenseExpiry,v.licenseReason,v.licenseNumber)+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Operator</div><div class="vfv">'+esc(v.operator||'—')+'</div></div>'+
+        '<div class="veh-field"><div class="vfl">Remarks</div><div class="vfv">'+esc(v.remarks||'—')+'</div></div>'+
+        '</div></div>';
+    }
+    let photos=[];try{photos=v.photos?JSON.parse(v.photos):[];}catch(e){}
+    if(photos.length){
+      photoBlock='<div class="veh-detail-section"><div class="veh-detail-title">📸 Document Photos ('+photos.length+')</div>'+
+        '<div class="photo-preview-grid">'+photos.map((p,i)=>'<div class="photo-thumb"><img src="'+p.dataUrl+'" onclick="event.stopPropagation();openVehLightbox(\''+v.id+'\','+i+')"></div>').join('')+'</div></div>';
+    }
+    let history=[];try{history=v.renewalHistory?JSON.parse(v.renewalHistory):[];}catch(e){}
+    if(history.length){
+      renewalBlock='<div class="veh-detail-section"><div class="veh-detail-title">📅 Renewal History ('+history.length+')</div>'+
+        history.slice(0,5).map(h=>'<div class="renewal-item"><div class="ri-doc">'+esc(h.doc)+' renewed</div><div class="ri-detail">'+esc(h.oldExpiry)+' → '+esc(h.newExpiry)+' on '+esc(h.renewedOn)+'</div></div>').join('')+'</div>';
+    }
+    return '<div class="veh-card" id="vehCard-'+v.id+'">'+
+      '<div class="veh-card-head" onclick="toggleVehCard(\''+v.id+'\')">'+
+        '<div><div class="veh-card-title">🚛 '+esc(v.name)+(v.regNo?' <span style="color:var(--muted);font-size:12px;">('+esc(v.regNo)+')</span>':'')+'</div>'+
+        '<div class="veh-card-sub">'+esc(v.contractor||'—')+'</div></div>'+
+        '<div class="veh-card-badges">'+typeBadge(v.recordType)+'<span class="chevron" id="chev-'+v.id+'">▼</span></div>'+
+      '</div>'+
+      '<div class="veh-card-body" id="vehBody-'+v.id+'">'+
+        inspBlock+docBlock+photoBlock+renewalBlock+
+        '<div class="veh-actions">'+
+          '<button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openEditVeh(\''+v.id+'\')">✏️ Edit</button>'+
+          '<button class="btn btn-pdf btn-sm" onclick="event.stopPropagation();exportVehPDF(\''+v.id+'\')">📄 PDF</button>'+
+          '<button class="btn btn-wa btn-sm" onclick="event.stopPropagation();sendWAReminder(\''+v.id+'\')">📱 Reminder</button>'+
+          '<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();delVehicle(\''+v.id+'\')">🗑️</button>'+
+        '</div>'+
+      '</div></div>';
+  }).join('');
+}
+
+function toggleVehCard(id){
+  document.getElementById('vehBody-'+id).classList.toggle('open');
+  document.getElementById('chev-'+id).classList.toggle('open');
+}
+
+// ══ SUBMIT VEHICLE ══
+async function submitVehicle(){
+  if(!currentMode){showToast('Pehle mode select karein','error');return;}
+  const name=document.getElementById('vName').value.trim();
+  const contractor=getContractor('vContractor','vOtherContractor');
+  if(!name){showToast('Vehicle naam likhein','error');return;}
+  if(!contractor){showToast('Contractor select karein','error');return;}
+  const data={contractor,name,regNo:document.getElementById('vRegNo').value.trim(),recordType:currentMode,timestamp:new Date().toISOString(),photos:'',renewalHistory:''};
+  if(currentMode==='inspection'||currentMode==='both'){
+    const obs=document.getElementById('vObservation').value.trim();
+    if(!obs){showToast('Observation likhein','error');return;}
+    const done=document.getElementById('vInspDone').value;
+    data.inspectionDone=done;data.inspectionDate=done==='Yes'?document.getElementById('vInspDate').value:'';
+    data.observation=obs;data.inspStatus=document.getElementById('vInspStatus').value;data.inspector=document.getElementById('vInspector').value.trim();
+  }
+  if(currentMode==='document'||currentMode==='both'){
+    ['TPI','RC','Insurance','PUC','Fitness'].forEach(d=>{
+      const k=d.toLowerCase();
+      data[k+'Status']=document.getElementById('v'+d+'Status').value;
+      const ne=document.getElementById('v'+d+'Number');data[k+'Number']=ne?ne.value.trim():'';
+      data[k+'Expiry']=document.getElementById('v'+d+'Expiry').value;
+      data[k+'Reason']=document.getElementById('v'+d+'Reason').value.trim();
+    });
+    data.operator=document.getElementById('vOperator').value.trim();
+    data.licenseStatus=document.getElementById('vLicenseStatus').value;
+    data.licenseNumber=document.getElementById('vLicenseNumber').value.trim();
+    data.licenseExpiry=document.getElementById('vLicenseExpiry').value;
+    data.licenseReason=document.getElementById('vLicenseReason').value.trim();
+    data.remarks=document.getElementById('vRemarks').value.trim();
+    data.photos=photosToStr('v');
+  }
+  const btn=document.getElementById('addVehBtn');btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{await addRec('vehicles',data);showToast('Vehicle record saved ✅','success');resetVehForm();loadVehicles();}
+  catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='➕ Record Save Karein';btn.disabled=false;}
+}
+
+async function delVehicle(id){
+  if(!confirm('Yeh vehicle record delete karein?'))return;
+  try{await deleteRec('vehicles',id);allVehicles=allVehicles.filter(v=>v.id!==id);document.getElementById('statVehicles').textContent=allVehicles.length;renderVehicleList();renderExpiryAlerts();renderActionRequired();showToast('Deleted','success');}
+  catch(err){showToast('Error: '+err.message,'error');}
+}
+
+// ══ EDIT VEHICLE ══
+let editVehId=null;
+function openEditVeh(id){
+  const v=allVehicles.find(x=>x.id===id);if(!v)return;editVehId=id;
+  document.getElementById('vEditContractor').value=KNOWN.includes(v.contractor)?v.contractor:'Other';
+  chk('vEditOtherDiv',!KNOWN.includes(v.contractor));
+  if(!KNOWN.includes(v.contractor)) document.getElementById('vEditOtherContractor').value=v.contractor||'';
+  document.getElementById('vEditName').value=v.name||'';document.getElementById('vEditRegNo').value=v.regNo||'';
+  const hasInsp=v.recordType==='inspection'||v.recordType==='both';
+  const hasDoc=v.recordType==='document'||v.recordType==='both';
+  chk('vEditInspSection',hasInsp);chk('vEditDocSection',hasDoc);
+  if(hasInsp){
+    document.getElementById('vEditInspDone').value=v.inspectionDone||'Yes';chk('vEditInspDateDiv',v.inspectionDone==='Yes');
+    document.getElementById('vEditInspDate').value=v.inspectionDate||'';document.getElementById('vEditObservation').value=v.observation||'';
+    document.getElementById('vEditInspStatus').value=v.inspStatus||'Open';document.getElementById('vEditInspector').value=v.inspector||'';
+  }
+  if(hasDoc){
+    ['TPI','RC','Insurance','PUC','Fitness'].forEach(d=>{
+      const k=d.toLowerCase();
+      document.getElementById('vEdit'+d+'Status').value=v[k+'Status']||'Available';
+      const ne=document.getElementById('vEdit'+d+'Number');if(ne) ne.value=v[k+'Number']||'';
+      document.getElementById('vEdit'+d+'Expiry').value=v[k+'Expiry']||'';
+      document.getElementById('vEdit'+d+'Reason').value=v[k+'Reason']||'';
+      toggleVEditDoc(d);
+    });
+    document.getElementById('vEditOperator').value=v.operator||'';
+    document.getElementById('vEditLicenseStatus').value=v.licenseStatus||'Available';
+    document.getElementById('vEditLicenseNumber').value=v.licenseNumber||'';
+    document.getElementById('vEditLicenseExpiry').value=v.licenseExpiry||'';
+    document.getElementById('vEditLicenseReason').value=v.licenseReason||'';toggleVEditDoc('License');
+    document.getElementById('vEditRemarks').value=v.remarks||'';
+    renderRenewalList('vEditRenewalList',v.renewalHistory);
+  }
+  loadPhotos('vEdit',v.photos);
+  document.getElementById('editVehicleModal').classList.add('show');
+}
+
+async function saveVehicleEdit(){
+  if(!editVehId)return;
+  const v=allVehicles.find(x=>x.id===editVehId);if(!v)return;
+  const name=document.getElementById('vEditName').value.trim();
+  const contractor=getContractor('vEditContractor','vEditOtherContractor');
+  if(!name||!contractor){showToast('Naam aur Contractor zaroori hai','error');return;}
+  const u={contractor,name,regNo:document.getElementById('vEditRegNo').value.trim()};
+  const hasInsp=v.recordType==='inspection'||v.recordType==='both';
+  const hasDoc=v.recordType==='document'||v.recordType==='both';
+  if(hasInsp){
+    const done=document.getElementById('vEditInspDone').value;
+    u.inspectionDone=done;u.inspectionDate=done==='Yes'?document.getElementById('vEditInspDate').value:'';
+    u.observation=document.getElementById('vEditObservation').value.trim();
+    u.inspStatus=document.getElementById('vEditInspStatus').value;u.inspector=document.getElementById('vEditInspector').value.trim();
+  }
+  if(hasDoc){
+    ['TPI','RC','Insurance','PUC','Fitness'].forEach(d=>{
+      const k=d.toLowerCase();
+      u[k+'Status']=document.getElementById('vEdit'+d+'Status').value;
+      const ne=document.getElementById('vEdit'+d+'Number');u[k+'Number']=ne?ne.value.trim():'';
+      u[k+'Expiry']=document.getElementById('vEdit'+d+'Expiry').value;
+      u[k+'Reason']=document.getElementById('vEdit'+d+'Reason').value.trim();
+    });
+    u.operator=document.getElementById('vEditOperator').value.trim();
+    u.licenseStatus=document.getElementById('vEditLicenseStatus').value;
+    u.licenseNumber=document.getElementById('vEditLicenseNumber').value.trim();
+    u.licenseExpiry=document.getElementById('vEditLicenseExpiry').value;
+    u.licenseReason=document.getElementById('vEditLicenseReason').value.trim();
+    u.remarks=document.getElementById('vEditRemarks').value.trim();
+    u.renewalHistory=addRenewals(v.renewalHistory,v,u);
+  }
+  u.photos=photosToStr('vEdit');
+  const btn=document.getElementById('saveVehEditBtn');btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{
+    await updateRec('vehicles',editVehId,u);
+    const i=allVehicles.findIndex(x=>x.id===editVehId);allVehicles[i]={...allVehicles[i],...u};
+    renderVehicleList();renderExpiryAlerts();renderActionRequired();closeModal('editVehicleModal');showToast('Updated ✅','success');
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='💾 Save';btn.disabled=false;}
+}
+
+// ══ WHATSAPP REMINDER ══
+function sendWAReminder(id){
+  const v=allVehicles.find(x=>x.id===id);if(!v)return;
+  let issues=[];
+  DOC_TYPES.forEach(dt=>{
+    const s=v[dt.key+'Status'],e=v[dt.key+'Expiry'];
+    if(s==='N/A') return;
+    if(s==='Not Available'){issues.push('• '+dt.label+': Not Available'+(v[dt.key+'Reason']?' ('+v[dt.key+'Reason']+')':''));return;}
+    if(e){const d=daysLeft(e);if(d!==null&&d<=30) issues.push('• '+dt.label+(d<0?': EXPIRED '+Math.abs(d)+' din pehle ('+e+')':': '+d+' din mein expire hoga ('+e+')')+'');}
+  });
+  let msg;
+  if(issues.length){
+    msg='🚛 *Vehicle Document Alert*\n\nVehicle: *'+v.name+'*'+(v.regNo?' ('+v.regNo+')':'')+'\nContractor: '+(v.contractor||'—')+'\n\n⚠️ *Action Required:*\n'+issues.join('\n')+'\n\nKripya jaldi document update/renew karayein. — WCL Safety Officer';
+  }else{
+    msg='🚛 *Vehicle Document Status*\n\nVehicle: *'+v.name+'*'+(v.regNo?' ('+v.regNo+')':'')+'\nContractor: '+(v.contractor||'—')+'\n\n✅ Sab documents valid hain. — WCL Safety Officer';
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+
+// ══ VEHICLE PDF (PROFESSIONAL) ══
+function exportVehPDF(id){
+  const v=allVehicles.find(x=>x.id===id);if(!v||!window.jspdf)return;
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=doc.internal.pageSize.getWidth();
+  const H=doc.internal.pageSize.getHeight();
+  const ML=14, MR=14, CW=W-ML-MR; // margins and content width
+
+  // ── WATERMARK (every page, light) ──
+  function addWatermark(){
+    doc.setGState && doc.setGState(new doc.GState({opacity:0.06}));
+    doc.setFontSize(38);doc.setFont('helvetica','bold');doc.setTextColor(15,30,61);
+    doc.text('WCL SAFETY JSL',W/2,H/2,{align:'center',angle:45});
+    doc.setGState && doc.setGState(new doc.GState({opacity:1}));
+    doc.setTextColor(0,0,0);
+  }
+
+  // ── HEADER BAR ──
+  doc.setFillColor(15,30,61);doc.rect(0,0,W,26,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(13);doc.setFont('helvetica','bold');
+  doc.text('WCL SAFETY JSL',ML,11);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text('Vehicle Inspection & Document Record',ML,18);
+  doc.text('Date: '+new Date().toLocaleDateString('en-IN'),W-MR,18,{align:'right'});
+
+  // ── VEHICLE TITLE BLOCK ──
+  doc.setFillColor(240,244,255);doc.rect(0,26,W,20,'F');
+  doc.setTextColor(15,30,61);doc.setFontSize(14);doc.setFont('helvetica','bold');
+  doc.text(String(v.name||'Vehicle'),ML,36);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.setTextColor(100,116,139);
+  const typeLabel=v.recordType==='both'?'Inspection + Documents':v.recordType==='inspection'?'Inspection Only':'Documents Only';
+  doc.text('Reg No: '+(v.regNo||'—')+'  |  Contractor: '+(v.contractor||'—')+'  |  Type: '+typeLabel,ML,43);
+
+  let y=54;
+  addWatermark();
+
+  const hasInsp=v.recordType==='inspection'||v.recordType==='both';
+  const hasDoc=v.recordType==='document'||v.recordType==='both';
+
+  // ── SECTION HEADER ──
+  function sectionHeader(title,bgColor){
+    if(y>250){doc.addPage();y=20;addWatermark();}
+    doc.setFillColor(...bgColor);
+    doc.rect(ML,y,CW,7,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(8.5);doc.setFont('helvetica','bold');
+    doc.text('  '+title,ML+2,y+5);
+    doc.setTextColor(30,41,59);doc.setFont('helvetica','normal');
+    y+=10;
+  }
+
+  // ── DATA ROW — auto-wrap long text ──
+  let rowIdx=0;
+  function dataRow(label,value){
+    const val=String(value==null||value===''?'—':value)
+      .replace(/^['`'']/,'')   // strip leading smart-quote or apostrophe (fixes 'L bug)
+      .trim();
+    const labelW=52;
+    const valueX=ML+labelW+3;
+    const valueW=CW-labelW-3;
+    const lines=doc.setFont('helvetica','normal').splitTextToSize(val,valueW);
+    const rowH=Math.max(8,lines.length*5.5);
+    if(y+rowH>270){doc.addPage();y=20;addWatermark();}
+    doc.setFillColor(rowIdx%2===0?255:248,rowIdx%2===0?255:250,rowIdx%2===0?255:252);
+    doc.rect(ML,y,CW,rowH,'F');
+    // label
+    doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.setTextColor(100,116,139);
+    doc.text(String(label),ML+2,y+5.5);
+    // value
+    doc.setFont('helvetica','normal');doc.setTextColor(30,41,59);
+    doc.setFontSize(8);
+    doc.text(lines,valueX,y+5.5);
+    y+=rowH;
+    rowIdx++;
+  }
+
+  // ── DOC STATUS ROW ──
+  function docRow(label,status,expiry,reason,num){
+    let val='';
+    const st=String(status||'').trim();
+    if(st==='N/A') val='N/A — Is vehicle pe lagu nahi';
+    else if(st==='Not Available') val='Not Available'+(reason?' — Reason: '+reason:'— Reason not specified');
+    else{
+      if(expiry){
+        const d=daysLeft(expiry);
+        const numPart=num?'  [No. '+num+']':'';
+        if(d<0) val='EXPIRED '+Math.abs(d)+' days ago  (Expiry: '+expiry+')'+numPart;
+        else if(d===0) val='EXPIRES TODAY!  ('+expiry+')'+numPart;
+        else if(d<=30) val='Expiring soon — '+d+' days remaining  (Till: '+expiry+')'+numPart;
+        else val='Valid — '+d+' days remaining  (Till: '+expiry+')'+numPart;
+      }else{
+        val='Available'+(num?'  [No. '+num+']':'');
+      }
+    }
+    dataRow(label,val);
+  }
+
+  if(hasInsp){
+    sectionHeader('INSPECTION DETAILS',[15,30,61]);
+    rowIdx=0;
+    dataRow('Inspection Done?',v.inspectionDone==='Yes'?'Yes — Inspection Completed':'No — Pending');
+    dataRow('Inspection Date',v.inspectionDate);
+    dataRow('Observation / Findings',v.observation);
+    dataRow('Status',v.inspStatus);
+    dataRow('Inspector Name',v.inspector);
+    y+=4;
+  }
+
+  if(hasDoc){
+    sectionHeader('DOCUMENT STATUS',[26,86,219]);
+    rowIdx=0;
+    docRow('TPI (Third Party Inspection)',v.tpiStatus,v.tpiExpiry,v.tpiReason,v.tpiNumber);
+    docRow('RC (Registration Certificate)',v.rcStatus,v.rcExpiry,v.rcReason,v.rcNumber);
+    docRow('Insurance',v.insuranceStatus,v.insuranceExpiry,v.insuranceReason,v.insuranceNumber);
+    docRow('PUC (Pollution Certificate)',v.pucStatus,v.pucExpiry,v.pucReason,v.pucNumber);
+    docRow('Fitness Certificate',v.fitnessStatus,v.fitnessExpiry,v.fitnessReason,v.fitnessNumber);
+    docRow('Operator License',v.licenseStatus,v.licenseExpiry,v.licenseReason,v.licenseNumber);
+    dataRow('Operator Name',v.operator);
+    dataRow('Remarks',v.remarks);
+    y+=4;
+
+    let history=[];try{history=v.renewalHistory?JSON.parse(v.renewalHistory):[];}catch(e){}
+    if(history.length){
+      sectionHeader('RENEWAL HISTORY',[5,150,105]);
+      rowIdx=0;
+      history.slice(0,10).forEach(h=>dataRow(String(h.doc),String(h.oldExpiry)+' → '+String(h.newExpiry)+'  (Renewed on: '+String(h.renewedOn)+')'));
+    }
+  }
+
+  // ── FOOTER ──
+  const pages=doc.internal.getNumberOfPages();
+  for(let p=1;p<=pages;p++){
+    doc.setPage(p);
+    doc.setFillColor(15,30,61);doc.rect(0,H-12,W,12,'F');
+    doc.setFontSize(7.5);doc.setFont('helvetica','normal');doc.setTextColor(200,210,230);
+    doc.text('WCL Safety JSL  |  Vehicle Inspection & Document Record',ML,H-5);
+    doc.text('Page '+p+' of '+pages,W-MR,H-5,{align:'right'});
+  }
+
+  savePDF(doc,'vehicle_'+(v.name||'').replace(/\s+/g,'_')+'.pdf');
+  showToast('PDF downloading 📄','success');
+}
+
+// ══ ALL VEHICLES PDF ══
+function exportAllVehiclesPDF(){
+  if(!allVehicles.length||!window.jspdf){showToast('No data','error');return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape'});
+  const W=doc.internal.pageSize.getWidth();
+  doc.setFillColor(15,30,61);doc.rect(0,0,W,22,'F');
+  doc.setTextColor(255,255,255);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text('WCL SAFETY — All Vehicle Records',14,10);
+  doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text('Generated: '+new Date().toLocaleString('en-IN'),14,17);
+  const today=new Date().toISOString().split('T')[0];
+  function dStatus(s,e){
+    if(!s||s==='N/A') return 'N/A';
+    if(s==='Not Available') return 'N/A (Missing)';
+    if(!e) return 'Available';
+    const d=daysLeft(e);
+    if(d<0) return 'EXPIRED ('+Math.abs(d)+'d)';
+    if(d===0) return 'Expires Today';
+    return d+'d left';
+  }
+  doc.autoTable({
+    startY:28,
+    head:[['Vehicle','Reg No.','Contractor','Type','TPI','RC','Insurance','PUC','Fitness','License','Inspection']],
+    body:allVehicles.map(v=>{
+      const hasDoc=v.recordType==='document'||v.recordType==='both';
+      const hasInsp=v.recordType==='inspection'||v.recordType==='both';
+      return [v.name||'',v.regNo||'—',v.contractor||'—',v.recordType==='both'?'Dono':v.recordType==='inspection'?'Inspection':'Docs',
+        hasDoc?dStatus(v.tpiStatus,v.tpiExpiry):'—',hasDoc?dStatus(v.rcStatus,v.rcExpiry):'—',
+        hasDoc?dStatus(v.insuranceStatus,v.insuranceExpiry):'—',hasDoc?dStatus(v.pucStatus,v.pucExpiry):'—',
+        hasDoc?dStatus(v.fitnessStatus,v.fitnessExpiry):'—',hasDoc?dStatus(v.licenseStatus,v.licenseExpiry):'—',
+        hasInsp?(v.inspectionDone==='Yes'?'Done':'Pending'):'—'];
+    }),
+    styles:{fontSize:7},headStyles:{fillColor:[15,30,61]},
+    didParseCell:function(data){
+      if(data.section==='body'&&typeof data.cell.raw==='string'&&data.cell.raw.includes('EXPIRED')) data.cell.styles.textColor=[220,38,38];
+      else if(data.section==='body'&&typeof data.cell.raw==='string'&&data.cell.raw.includes('d left')&&parseInt(data.cell.raw)<31) data.cell.styles.textColor=[217,119,6];
+    }
+  });
+  savePDF(doc,'all_vehicles_'+new Date().toISOString().split('T')[0]+'.pdf');showToast('PDF downloading 📄','success');
+}
+
+// ══════════════════════ GATE PASS ══════════════════════
+async function loadGatePasses(){
+  const b=document.getElementById('gatepassBody');
+  try{
+    allGatePasses=await getAll('gatepasses');
+    allGatePasses.sort((a,b2)=>(b2.timestamp||'').localeCompare(a.timestamp||''));
+    if(!allGatePasses.length){b.innerHTML='<tr><td colspan="9"><div class="empty"><div class="icon">🎫</div><p>Koi record nahi</p></div></td></tr>';return;}
+    b.innerHTML=allGatePasses.map((g,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(g.name)+'</b></td><td>'+esc(g.mobile||'—')+'</td><td>'+esc(g.company||'—')+'</td><td>'+esc(g.idProof||'—')+'</td><td>'+(g.validFrom||'—')+'</td><td>'+(g.validTo||'—')+'</td><td>'+gpStatus(g.validFrom,g.validTo)+'</td><td><button class="btn btn-outline btn-sm" onclick="openEditGP(\''+g.id+'\')">✏️</button> <button class="btn btn-danger btn-sm" onclick="delGP(\''+g.id+'\')">🗑️</button></td></tr>').join('');
+  }catch(err){b.innerHTML='<tr><td colspan="9"><div class="empty"><div class="icon">⚠️</div><p>'+esc(err.message)+'</p></div></td></tr>';}
+}
+async function addGatePass(){
+  const name=document.getElementById('gpName').value.trim(),company=document.getElementById('gpCompany').value.trim();
+  const from=document.getElementById('gpFrom').value,to=document.getElementById('gpTo').value;
+  if(!name||!company||!from||!to){showToast('Sab zaroori fields bharein','error');return;}
+  const btn=document.getElementById('addGpBtn');btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{
+    await addRec('gatepasses',{name,mobile:document.getElementById('gpMobile').value.trim(),company,idProof:document.getElementById('gpIdProof').value.trim(),validFrom:from,validTo:to,remarks:document.getElementById('gpRemarks').value.trim(),timestamp:new Date().toISOString()});
+    showToast('Gate pass added ✅','success');['gpName','gpMobile','gpCompany','gpIdProof','gpFrom','gpTo','gpRemarks'].forEach(id=>document.getElementById(id).value='');loadGatePasses();
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='➕ Gate Pass Add Karein';btn.disabled=false;}
+}
+async function delGP(id){
+  if(!confirm('Delete?'))return;
+  try{await deleteRec('gatepasses',id);allGatePasses=allGatePasses.filter(g=>g.id!==id);loadGatePasses();showToast('Deleted','success');}
+  catch(err){showToast('Error: '+err.message,'error');}
+}
+let editGpId=null;
+function openEditGP(id){
+  const g=allGatePasses.find(x=>x.id===id);if(!g)return;editGpId=id;
+  document.getElementById('gpEditName').value=g.name||'';document.getElementById('gpEditMobile').value=g.mobile||'';
+  document.getElementById('gpEditCompany').value=g.company||'';document.getElementById('gpEditIdProof').value=g.idProof||'';
+  document.getElementById('gpEditFrom').value=g.validFrom||'';document.getElementById('gpEditTo').value=g.validTo||'';
+  document.getElementById('gpEditRemarks').value=g.remarks||'';
+  document.getElementById('editGatepassModal').classList.add('show');
+}
+async function saveGatePassEdit(){
+  if(!editGpId)return;
+  const name=document.getElementById('gpEditName').value.trim(),company=document.getElementById('gpEditCompany').value.trim();
+  const from=document.getElementById('gpEditFrom').value,to=document.getElementById('gpEditTo').value;
+  if(!name||!company||!from||!to){showToast('Sab zaroori fields bharein','error');return;}
+  const btn=document.getElementById('saveGpEditBtn');btn.innerHTML='<span class="spinner"></span>';btn.disabled=true;
+  try{
+    const u={name,mobile:document.getElementById('gpEditMobile').value.trim(),company,idProof:document.getElementById('gpEditIdProof').value.trim(),validFrom:from,validTo:to,remarks:document.getElementById('gpEditRemarks').value.trim()};
+    await updateRec('gatepasses',editGpId,u);const i=allGatePasses.findIndex(g=>g.id===editGpId);allGatePasses[i]={...allGatePasses[i],...u};
+    loadGatePasses();closeModal('editGatepassModal');showToast('Updated ✅','success');
+  }catch(err){showToast('Error: '+err.message,'error');}
+  finally{btn.innerHTML='💾 Save';btn.disabled=false;}
+}
+
+// ══════════════════════ REPORTS ══════════════════════
+function reportCards(records,gridId,totalId){
+  const counts={};records.forEach(r=>{const c=r.contractor||'Unknown';counts[c]=(counts[c]||0)+1;});
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById(gridId).innerHTML=entries.length?entries.map(([n,c])=>'<div class="report-item"><div class="name">🏗️ '+esc(n)+'</div><div class="count">'+c+'</div><div class="sub">workers</div></div>').join(''):'<div class="empty" style="grid-column:1/-1;"><div class="icon">📂</div><p>Koi record nahi</p></div>';
+  document.getElementById(totalId).textContent=records.length;
+}
+function renderDailyReport(){const d=document.getElementById('reportDate').value;if(!d)return;reportCards(allRecords.filter(r=>r.date===d),'dailyGrid','dailyTotal');}
+function renderMonthlyReport(){const m=document.getElementById('reportMonth').value;if(!m)return;reportCards(allRecords.filter(r=>(r.date||'').startsWith(m)),'monthlyGrid','monthlyTotal');}
+function renderAllTimeReport(){reportCards(allRecords,'allTimeGrid','allTimeTotal');}
+
+// ══════════════════════ SETTINGS ══════════════════════
+async function loadEmergencyContacts(){
+  try{
+    const data=await getOne('settings','emergencyContacts');
+    if(data){
+      document.getElementById('ecSafety').value=data.safety||'';document.getElementById('ecMedical').value=data.medical||'';
+      document.getElementById('ecFire').value=data.fire||'';document.getElementById('ecSupervisor').value=data.supervisor||'';
+      const parts=[];
+      if(data.safety) parts.push('👤 Safety: '+data.safety);if(data.medical) parts.push('🏥 Medical: '+data.medical);
+      if(data.fire) parts.push('🔥 Fire: '+data.fire);if(data.supervisor) parts.push('👷 Supervisor: '+data.supervisor);
+      const banner=document.getElementById('emergencyBanner');
+      if(parts.length){banner.textContent='🚨 '+parts.join(' | ');banner.style.display='block';}
+    }
+  }catch(e){}
+}
+async function saveEmergencyContacts(){
+  const data={safety:document.getElementById('ecSafety').value.trim(),medical:document.getElementById('ecMedical').value.trim(),fire:document.getElementById('ecFire').value.trim(),supervisor:document.getElementById('ecSupervisor').value.trim()};
+  try{await setOne('settings','emergencyContacts',data);showToast('Contacts saved ✅','success');loadEmergencyContacts();}
+  catch(err){showToast('Error: '+err.message,'error');}
+}
+
+// ══════════════════════ LOAD ALL ══════════════════════
+async function loadAll(){await loadRecords();await loadVehicles();}
+
+// ══════════════════════ START ══════════════════════
+(async function start(){
+  const el=document.getElementById('fbStatus');
+  try{
+    const r=await fetch(FB+'/inductions?pageSize=1');
+    if(!r.ok&&r.status!==404){const j=await r.json().catch(()=>({}));throw new Error('HTTP '+r.status+': '+((j.error&&j.error.message)||r.statusText));}
+    el.textContent='✅ Connected';el.style.background='#d1fae5';el.style.color='#065f46';
+    setTimeout(()=>{el.style.display='none';},2000);
+    document.getElementById('reportDate').value=new Date().toISOString().split('T')[0];
+    document.getElementById('reportMonth').value=new Date().toISOString().slice(0,7);
+    await loadAll();await loadEmergencyContacts();
+  }catch(err){
+    el.textContent='❌ '+err.message;el.style.background='#fee2e2';el.style.color='#991b1b';el.style.display='block';
+  }
+})();
+</script>
+</body>
+</html>
